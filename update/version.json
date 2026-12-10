@@ -1,6 +1,6 @@
 {
-  "versionCode": 8,
-  "versionName": "1.1.6",
-  "notes": "搭配页不再进页面抠图，避免一进就闪退；大衣靠边的拼法保留",
-  "apkUrl": "https://github.com/Wiuan/Clothes/releases/download/v1.1.6/clothes-1.1.6.apk"
+  "versionCode": 9,
+  "versionName": "1.1.7",
+  "notes": "购买信息改为和尺寸一样的一行，只显示填过的项",
+  "apkUrl": "https://github.com/Wiuan/Clothes/releases/download/v1.1.7/clothes-1.1.7.apk"
 }

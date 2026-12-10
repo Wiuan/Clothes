@@ -559,16 +559,12 @@ private fun ClothDetailPageContent(
                 sections.forEach { section ->
                     SectionDivider()
                     SectionTitle(section.title)
-                    if (section.title == "尺寸") {
-                        Text(
-                            section.rows.joinToString(" · ") { "${it.label} ${it.value}" },
-                            fontSize = 12.sp,
-                            color = Color(0xFF333333),
-                            lineHeight = 18.sp
-                        )
-                    } else {
-                        DetailSizeGrid(section.rows)
-                    }
+                    Text(
+                        section.rows.joinToString(" · ") { "${it.label} ${it.value}" },
+                        fontSize = 12.sp,
+                        color = Color(0xFF333333),
+                        lineHeight = 18.sp
+                    )
                 }
             }
 
@@ -707,49 +703,6 @@ private fun WearStatCell(label: String, count: Int, modifier: Modifier = Modifie
             fontWeight = FontWeight.SemiBold,
             color = WardrobeConstants.Accent,
             modifier = Modifier.padding(top = 1.dp)
-        )
-    }
-}
-
-@Composable
-private fun DetailSizeGrid(rows: List<DetailRow>) {
-    val normal = rows.filter { !it.full }
-    val fullRows = rows.filter { it.full }
-    normal.chunked(2).forEach { pair ->
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            pair.forEach { row ->
-                DetailSizeCell(row, Modifier.weight(1f))
-            }
-            if (pair.size == 1) {
-                Spacer(Modifier.weight(1f))
-            }
-        }
-    }
-    fullRows.forEach { row ->
-        DetailSizeCell(row, Modifier.fillMaxWidth())
-    }
-}
-
-@Composable
-private fun DetailSizeCell(row: DetailRow, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(Color(0xFFF9F9F9))
-            .padding(horizontal = 8.dp, vertical = 8.dp)
-    ) {
-        Text(row.label, fontSize = 11.sp, color = WardrobeConstants.TextMuted)
-        Text(
-            row.value.ifBlank { "-" },
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color(0xFF222222),
-            modifier = Modifier.padding(top = 2.dp)
         )
     }
 }
