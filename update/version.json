@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "1.1.5",
-  "notes": "可搭配改为上衣一张、下面一排裤子；搭配仍拼图但一次只抠一张，避免闪退；今日已记录可直接存成搭配",
-  "apkUrl": "https://github.com/Wiuan/Clothes/releases/download/v1.1.5/clothes-1.1.5.apk"
+  "versionCode": 8,
+  "versionName": "1.1.6",
+  "notes": "搭配页不再进页面抠图，避免一进就闪退；大衣靠边的拼法保留",
+  "apkUrl": "https://github.com/Wiuan/Clothes/releases/download/v1.1.6/clothes-1.1.6.apk"
 }

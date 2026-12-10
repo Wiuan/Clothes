@@ -14,11 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,13 +27,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import coil.size.Size
 import com.cloth.wardrobe.data.ClothEntity
-import com.cloth.wardrobe.data.CutoutCache
+import com.cloth.wardrobe.data.ImageStore
 import com.cloth.wardrobe.data.JsonHelpers
 import com.cloth.wardrobe.data.MatchEntity
 import com.cloth.wardrobe.ui.WardrobeConstants
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 private val OutfitBg = Color(0xFFF3F1EE)
 
@@ -161,38 +155,26 @@ fun OutfitComposite(
 }
 
 @Composable
-fun ClothCutoutImage(
+private fun OutfitPieceImage(
     cloth: ClothEntity,
-    modifier: Modifier = Modifier,
-    contentDescription: String? = cloth.name
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    var file by remember(cloth.imageRef) {
-        mutableStateOf(CutoutCache.displayFile(context, cloth.imageRef))
-    }
-    LaunchedEffect(cloth.imageRef) {
-        file = withContext(Dispatchers.IO) {
-            CutoutCache.ensure(context, cloth.imageRef)
-        }
-    }
+    val img = ImageStore.fileForRef(context, cloth.imageRef)
     Box(modifier, contentAlignment = Alignment.Center) {
-        if (file.isFile) {
+        if (img.isFile) {
             AsyncImage(
-                ImageRequest.Builder(context).data(file).crossfade(true).build(),
-                contentDescription = contentDescription,
+                ImageRequest.Builder(context)
+                    .data(img)
+                    .size(Size(480, 640))
+                    .crossfade(true)
+                    .build(),
+                contentDescription = cloth.name,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit
             )
         }
     }
-}
-
-@Composable
-private fun OutfitPieceImage(
-    cloth: ClothEntity,
-    modifier: Modifier = Modifier
-) {
-    ClothCutoutImage(cloth = cloth, modifier = modifier)
 }
 
 @Composable
