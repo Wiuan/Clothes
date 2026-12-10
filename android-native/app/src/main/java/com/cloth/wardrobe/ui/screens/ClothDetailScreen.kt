@@ -67,6 +67,7 @@ import com.cloth.wardrobe.ui.colorHex
 import com.cloth.wardrobe.ui.colorHexFor
 import com.cloth.wardrobe.ui.inspirationMatchesColorName
 import com.cloth.wardrobe.ui.components.AppTopBar
+import com.cloth.wardrobe.ui.components.ClothCutoutImage
 import com.cloth.wardrobe.ui.components.DetailAction
 import com.cloth.wardrobe.ui.components.DetailActionBar
 import com.cloth.wardrobe.ui.components.DetailActionStyle
@@ -552,8 +553,8 @@ private fun ClothDetailPageContent(
                                         key = { it.id }
                                     ) { c ->
                                         CompanionRecCard(
+                                            anchor = item,
                                             cloth = c,
-                                            context = context,
                                             highlightSeason = c.season != item.season,
                                             onClick = {
                                                 if (c.id != clothId) onClothClick(c.id)
@@ -569,7 +570,16 @@ private fun ClothDetailPageContent(
                 sections.forEach { section ->
                     SectionDivider()
                     SectionTitle(section.title)
-                    DetailSizeGrid(section.rows)
+                    if (section.title == "尺寸") {
+                        Text(
+                            section.rows.joinToString(" · ") { "${it.label} ${it.value}" },
+                            fontSize = 12.sp,
+                            color = Color(0xFF333333),
+                            lineHeight = 18.sp
+                        )
+                    } else {
+                        DetailSizeGrid(section.rows)
+                    }
                 }
             }
 
@@ -819,14 +829,17 @@ private fun InspirationRecCard(
 
 @Composable
 private fun CompanionRecCard(
+    anchor: ClothEntity,
     cloth: ClothEntity,
-    context: android.content.Context,
     highlightSeason: Boolean = false,
     onClick: () -> Unit
 ) {
+    val anchorOnTop = anchor.type != "下装"
+    val upper = if (anchorOnTop) anchor else cloth
+    val lower = if (anchorOnTop) cloth else anchor
     Box(
         modifier = Modifier
-            .width(88.dp)
+            .width(96.dp)
             .clip(RoundedCornerShape(6.dp))
             .background(Color.White)
             .clickable(onClick = onClick)
@@ -835,20 +848,27 @@ private fun CompanionRecCard(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(88.dp)
-                    .background(WardrobeConstants.ImagePlaceholder)
+                    .height(140.dp)
+                    .background(Color(0xFFF3F1EE))
             ) {
-                val img = ImageStore.fileForRef(context, cloth.imageRef)
-                if (img.isFile) {
-                    AsyncImage(
-                        ImageRequest.Builder(context)
-                            .data(img)
-                            .size(Size(176, 176))
-                            .crossfade(true)
-                            .build(),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(4.dp)
+                ) {
+                    ClothCutoutImage(
+                        cloth = upper,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentDescription = upper.name
+                    )
+                    ClothCutoutImage(
+                        cloth = lower,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentDescription = lower.name
                     )
                 }
                 if (highlightSeason && cloth.season.isNotBlank()) {

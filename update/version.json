@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "1.1.3",
-  "notes": "搭配改为上衣叠下装，两列看一整套",
-  "apkUrl": "https://github.com/Wiuan/Clothes/releases/download/v1.1.3/clothes-1.1.3.apk"
+  "versionCode": 6,
+  "versionName": "1.1.4",
+  "notes": "可搭配单品与当前衣服上下叠，浅色底抠透明；两件上衣时衣长更长的放边上；今日穿着可存成搭配；详情尺寸收成一行",
+  "apkUrl": "https://github.com/Wiuan/Clothes/releases/download/v1.1.4/clothes-1.1.4.apk"
 }

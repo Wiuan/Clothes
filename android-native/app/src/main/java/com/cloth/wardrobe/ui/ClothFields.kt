@@ -80,20 +80,13 @@ object ClothFields {
     fun buildDetailSections(item: ClothEntity): List<DetailSection> {
         val sections = mutableListOf<DetailSection>()
         val sizes = JsonHelpers.parseSizes(item.sizesJson)
-        val sizeFields = getSizeFieldsForType(item.type)
-        if (sizeFields.isNotEmpty()) {
-            sections.add(
-                DetailSection(
-                    title = "尺寸",
-                    rows = sizeFields.map { f ->
-                        val v = sizes[f.key]?.trim().orEmpty()
-                        DetailRow(
-                            label = f.label.replace(" (cm)", ""),
-                            value = v.ifBlank { "-" }
-                        )
-                    }
-                )
-            )
+        val sizeRows = getSizeFieldsForType(item.type).mapNotNull { f ->
+            val v = sizes[f.key]?.trim().orEmpty()
+            if (v.isBlank() || v == "-") null
+            else DetailRow(label = f.label.replace(" (cm)", ""), value = v)
+        }
+        if (sizeRows.isNotEmpty()) {
+            sections.add(DetailSection(title = "尺寸", rows = sizeRows))
         }
         val infoRows = mutableListOf<DetailRow>()
         if (item.purchaseDate.isNotBlank()) {

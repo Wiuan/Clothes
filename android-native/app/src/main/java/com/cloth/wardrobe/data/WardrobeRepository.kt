@@ -54,7 +54,9 @@ class WardrobeRepository(private val context: Context, private val store: Wardro
     suspend fun addCloth(item: ClothEntity) = saveCloth(item)
 
     suspend fun removeCloth(id: String) = withContext(Dispatchers.IO) {
-        ImageStore.fileForRef(context, ImageStore.refForClothId(id)).delete()
+        val ref = ImageStore.refForClothId(id)
+        ImageStore.fileForRef(context, ref).delete()
+        CutoutCache.delete(context, ref)
         removeClothFromMatches(id)
         store.saveClothes(store.readAllClothes().filter { it.id != id })
     }
@@ -82,7 +84,9 @@ class WardrobeRepository(private val context: Context, private val store: Wardro
 
     suspend fun batchRemoveClothes(ids: Set<String>) = withContext(Dispatchers.IO) {
         ids.forEach { id ->
-            ImageStore.fileForRef(context, ImageStore.refForClothId(id)).delete()
+            val ref = ImageStore.refForClothId(id)
+            ImageStore.fileForRef(context, ref).delete()
+            CutoutCache.delete(context, ref)
         }
         removeClothFromMatches(ids)
         store.saveClothes(store.readAllClothes().filter { it.id !in ids })

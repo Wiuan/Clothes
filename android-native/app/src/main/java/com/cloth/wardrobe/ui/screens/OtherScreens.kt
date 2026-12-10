@@ -1,5 +1,6 @@
 package com.cloth.wardrobe.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,7 +72,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import com.cloth.wardrobe.ui.filterClothes
 import com.cloth.wardrobe.ui.filterDiscardedClothes
+import android.widget.Toast
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.UUID
 
 @Composable
 fun CheckinScreen(
@@ -78,6 +84,7 @@ fun CheckinScreen(
     onBack: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val todayStr = WearLogUtils.todayDateStr()
     var mode by remember { mutableStateOf("single") }
     var allClothes by remember { mutableStateOf(emptyList<ClothEntity>()) }
@@ -221,16 +228,80 @@ fun CheckinScreen(
                     )
                 }
                 item {
-                    CheckinSubmitButton(
-                        enabled = canSubmit,
-                        onClick = {
-                            scope.launch {
-                                repository.addWearLog(selected.toList(), "single", null, todayStr)
-                                selected = emptySet()
-                                reload()
-                            }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                val ids = selected.toList()
+                                val idSet = ids.toSet()
+                                scope.launch {
+                                    val existing = repository.listMatches()
+                                    val duplicate = existing.any {
+                                        JsonHelpers.jsonToStringList(it.clothIdsJson).toSet() == idSet
+                                    }
+                                    if (duplicate) {
+                                        Toast.makeText(context, "已有这套搭配", Toast.LENGTH_SHORT).show()
+                                        return@launch
+                                    }
+                                    val base = LocalDate.now().format(DateTimeFormatter.ofPattern("M月d日"))
+                                    val names = existing.map { it.name }.toSet()
+                                    var name = base
+                                    var n = 2
+                                    while (name in names) {
+                                        name = "$base ·$n"
+                                        n++
+                                    }
+                                    repository.saveMatch(
+                                        MatchEntity(
+                                            id = UUID.randomUUID().toString(),
+                                            name = name,
+                                            clothIdsJson = JsonHelpers.stringListToJson(ids)
+                                        )
+                                    )
+                                    Toast.makeText(context, "已存成搭配 $name", Toast.LENGTH_SHORT).show()
+                                    reload()
+                                }
+                            },
+                            enabled = selected.size >= 2,
+                            modifier = Modifier
+                                .weight(0.9f)
+                                .height(36.dp),
+                            shape = RoundedCornerShape(50),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                            border = BorderStroke(
+                                1.dp,
+                                if (selected.size >= 2) WardrobeConstants.Accent
+                                else WardrobeConstants.Accent.copy(alpha = 0.35f)
+                            ),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = WardrobeConstants.Accent
+                            )
+                        ) {
+                            Text("存成搭配", fontSize = 12.sp, maxLines = 1)
                         }
-                    )
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    repository.addWearLog(selected.toList(), "single", null, todayStr)
+                                    selected = emptySet()
+                                    reload()
+                                }
+                            },
+                            enabled = canSubmit,
+                            modifier = Modifier
+                                .weight(1.2f)
+                                .height(36.dp),
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = WardrobeConstants.Accent,
+                                disabledContainerColor = WardrobeConstants.Accent.copy(alpha = 0.45f)
+                            )
+                        ) {
+                            Text("记录今日穿着", fontSize = 13.sp, maxLines = 1)
+                        }
+                    }
                 }
                 item {
                     ClothPickGrid(
