@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "1.1.4",
-  "notes": "可搭配单品与当前衣服上下叠，浅色底抠透明；两件上衣时衣长更长的放边上；今日穿着可存成搭配；详情尺寸收成一行",
-  "apkUrl": "https://github.com/Wiuan/Clothes/releases/download/v1.1.4/clothes-1.1.4.apk"
+  "versionCode": 7,
+  "versionName": "1.1.5",
+  "notes": "可搭配改为上衣一张、下面一排裤子；搭配仍拼图但一次只抠一张，避免闪退；今日已记录可直接存成搭配",
+  "apkUrl": "https://github.com/Wiuan/Clothes/releases/download/v1.1.5/clothes-1.1.5.apk"
 }

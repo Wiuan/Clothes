@@ -67,7 +67,6 @@ import com.cloth.wardrobe.ui.colorHex
 import com.cloth.wardrobe.ui.colorHexFor
 import com.cloth.wardrobe.ui.inspirationMatchesColorName
 import com.cloth.wardrobe.ui.components.AppTopBar
-import com.cloth.wardrobe.ui.components.ClothCutoutImage
 import com.cloth.wardrobe.ui.components.DetailAction
 import com.cloth.wardrobe.ui.components.DetailActionBar
 import com.cloth.wardrobe.ui.components.DetailActionStyle
@@ -544,24 +543,14 @@ private fun ClothDetailPageContent(
                                     color = WardrobeConstants.TextMuted,
                                     modifier = Modifier.padding(bottom = 4.dp)
                                 )
-                                LazyRow(
-                                    state = companionListState,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    items(
-                                        items = filteredCompanions,
-                                        key = { it.id }
-                                    ) { c ->
-                                        CompanionRecCard(
-                                            anchor = item,
-                                            cloth = c,
-                                            highlightSeason = c.season != item.season,
-                                            onClick = {
-                                                if (c.id != clothId) onClothClick(c.id)
-                                            }
-                                        )
+                                CompanionPairRows(
+                                    anchor = item,
+                                    companions = filteredCompanions,
+                                    listState = companionListState,
+                                    onClothClick = { id ->
+                                        if (id != clothId) onClothClick(id)
                                     }
-                                }
+                                )
                             }
                         }
                     }
@@ -828,71 +817,113 @@ private fun InspirationRecCard(
 }
 
 @Composable
-private fun CompanionRecCard(
+private fun CompanionPairRows(
     anchor: ClothEntity,
-    cloth: ClothEntity,
-    highlightSeason: Boolean = false,
-    onClick: () -> Unit
+    companions: List<ClothEntity>,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    onClothClick: (String) -> Unit
 ) {
     val anchorOnTop = anchor.type != "下装"
-    val upper = if (anchorOnTop) anchor else cloth
-    val lower = if (anchorOnTop) cloth else anchor
-    Box(
-        modifier = Modifier
-            .width(96.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(Color.White)
-            .clickable(onClick = onClick)
-    ) {
-        Column {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(140.dp)
-                    .background(Color(0xFFF3F1EE))
-            ) {
-                Column(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(4.dp)
-                ) {
-                    ClothCutoutImage(
-                        cloth = upper,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentDescription = upper.name
-                    )
-                    ClothCutoutImage(
-                        cloth = lower,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentDescription = lower.name
-                    )
-                }
-                if (highlightSeason && cloth.season.isNotBlank()) {
-                    RecBadge(
-                        cloth.season,
-                        Modifier.align(Alignment.TopEnd).padding(4.dp)
-                    )
-                }
+    val bottoms = companions.filter { it.type == "下装" }
+    val tops = companions.filter { it.type == "上衣" }
+    val pairedIds = (if (anchorOnTop) bottoms else tops).map { it.id }.toSet()
+    val others = companions.filter { it.id !in pairedIds }
+    val othersState = rememberLazyListState()
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (anchorOnTop) {
+            CompanionThumb(cloth = anchor, highlightSeason = false, onClick = null)
+            if (bottoms.isNotEmpty()) {
+                CompanionThumbRow(bottoms, anchor.season, listState, onClothClick)
             }
-            Text(
-                cloth.name,
-                fontSize = 12.sp,
-                color = Color(0xFF333333),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 3.dp)
-            )
-            Text(
-                cloth.type,
-                fontSize = 10.sp,
-                color = WardrobeConstants.TextMuted,
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp)
+        } else {
+            if (tops.isNotEmpty()) {
+                CompanionThumbRow(tops, anchor.season, listState, onClothClick)
+            }
+            CompanionThumb(cloth = anchor, highlightSeason = false, onClick = null)
+        }
+        if (others.isNotEmpty()) {
+            CompanionThumbRow(others, anchor.season, othersState, onClothClick)
+        }
+    }
+}
+
+@Composable
+private fun CompanionThumbRow(
+    clothes: List<ClothEntity>,
+    anchorSeason: String,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    onClothClick: (String) -> Unit
+) {
+    LazyRow(
+        state = listState,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        items(clothes, key = { it.id }) { cloth ->
+            CompanionThumb(
+                cloth = cloth,
+                highlightSeason = cloth.season != anchorSeason,
+                onClick = { onClothClick(cloth.id) }
             )
         }
+    }
+}
+
+@Composable
+private fun CompanionThumb(
+    cloth: ClothEntity,
+    highlightSeason: Boolean,
+    onClick: (() -> Unit)?
+) {
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier
+            .width(88.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color.White)
+            .then(
+                if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+            )
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(88.dp)
+                .background(WardrobeConstants.ImagePlaceholder)
+        ) {
+            val img = ImageStore.fileForRef(context, cloth.imageRef)
+            if (img.isFile) {
+                AsyncImage(
+                    ImageRequest.Builder(context)
+                        .data(img)
+                        .size(Size(176, 176))
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = cloth.name,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            }
+            if (highlightSeason && cloth.season.isNotBlank()) {
+                RecBadge(
+                    cloth.season,
+                    Modifier.align(Alignment.TopEnd).padding(4.dp)
+                )
+            }
+        }
+        Text(
+            cloth.name,
+            fontSize = 12.sp,
+            color = Color(0xFF333333),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 3.dp)
+        )
+        Text(
+            cloth.type,
+            fontSize = 10.sp,
+            color = WardrobeConstants.TextMuted,
+            modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp)
+        )
     }
 }
 

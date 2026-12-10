@@ -15,6 +15,8 @@ import java.util.concurrent.ConcurrentHashMap
 object CutoutCache {
     private const val MAX_EDGE = 800
     private val locks = ConcurrentHashMap<String, Any>()
+    /** 解码和抠底同一时间只跑一张，避免搭配列表一点开就占满内存。 */
+    private val generationLock = Any()
 
     fun displayFile(context: Context, ref: String): File {
         val source = ImageStore.fileForRef(context, ref)
@@ -26,12 +28,15 @@ object CutoutCache {
     }
 
     fun ensure(context: Context, ref: String): File {
+        val source = ImageStore.fileForRef(context, ref)
+        if (!source.isFile) return source
+        val cutout = cutoutFile(context, ref)
+        val skip = skipFile(context, ref)
+        if (cutout.isFile && cutout.lastModified() >= source.lastModified()) return cutout
+        if (skip.isFile && skip.lastModified() >= source.lastModified()) return source
         val lock = locks.getOrPut(ref) { Any() }
-        synchronized(lock) {
-            val source = ImageStore.fileForRef(context, ref)
-            if (!source.isFile) return source
-            val cutout = cutoutFile(context, ref)
-            val skip = skipFile(context, ref)
+        synchronized(generationLock) {
+            synchronized(lock) {
             if (cutout.isFile && cutout.lastModified() >= source.lastModified()) return cutout
             if (skip.isFile && skip.lastModified() >= source.lastModified()) return source
             val bitmap = decodeScaled(source)
@@ -52,6 +57,7 @@ object CutoutCache {
                 return cutout
             } finally {
                 bitmap.recycle()
+            }
             }
         }
     }

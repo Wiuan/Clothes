@@ -120,6 +120,38 @@ fun CheckinScreen(
     val clothMap = remember(allClothes) { allClothes.associateBy { it.id } }
     val canSubmit = if (mode == "single") selected.isNotEmpty() else selectedMatch != null
 
+    fun saveIdsAsMatch(ids: List<String>) {
+        if (ids.size < 2) return
+        val idSet = ids.toSet()
+        scope.launch {
+            val existing = repository.listMatches()
+            val duplicate = existing.any {
+                JsonHelpers.jsonToStringList(it.clothIdsJson).toSet() == idSet
+            }
+            if (duplicate) {
+                Toast.makeText(context, "已有这套搭配", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val base = LocalDate.now().format(DateTimeFormatter.ofPattern("M月d日"))
+            val names = existing.map { it.name }.toSet()
+            var name = base
+            var n = 2
+            while (name in names) {
+                name = "$base ·$n"
+                n++
+            }
+            repository.saveMatch(
+                MatchEntity(
+                    id = UUID.randomUUID().toString(),
+                    name = name,
+                    clothIdsJson = JsonHelpers.stringListToJson(ids)
+                )
+            )
+            Toast.makeText(context, "已存成搭配 $name", Toast.LENGTH_SHORT).show()
+            reload()
+        }
+    }
+
     fun logMeta(log: WearLogEntity): String {
         val typeLabel = if (log.type == "match") "搭配" else "单件"
         val count = JsonHelpers.jsonToStringList(log.clothIdsJson).size
@@ -196,6 +228,17 @@ fun CheckinScreen(
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
+                                val logIds = JsonHelpers.jsonToStringList(log.clothIdsJson)
+                                if (logIds.size >= 2) {
+                                    Text(
+                                        "存成搭配",
+                                        fontSize = 11.sp,
+                                        color = WardrobeConstants.Accent,
+                                        modifier = Modifier
+                                            .padding(end = 8.dp)
+                                            .clickable { saveIdsAsMatch(logIds) }
+                                    )
+                                }
                                 Text(
                                     "撤销",
                                     fontSize = 11.sp,
@@ -233,37 +276,7 @@ fun CheckinScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         OutlinedButton(
-                            onClick = {
-                                val ids = selected.toList()
-                                val idSet = ids.toSet()
-                                scope.launch {
-                                    val existing = repository.listMatches()
-                                    val duplicate = existing.any {
-                                        JsonHelpers.jsonToStringList(it.clothIdsJson).toSet() == idSet
-                                    }
-                                    if (duplicate) {
-                                        Toast.makeText(context, "已有这套搭配", Toast.LENGTH_SHORT).show()
-                                        return@launch
-                                    }
-                                    val base = LocalDate.now().format(DateTimeFormatter.ofPattern("M月d日"))
-                                    val names = existing.map { it.name }.toSet()
-                                    var name = base
-                                    var n = 2
-                                    while (name in names) {
-                                        name = "$base ·$n"
-                                        n++
-                                    }
-                                    repository.saveMatch(
-                                        MatchEntity(
-                                            id = UUID.randomUUID().toString(),
-                                            name = name,
-                                            clothIdsJson = JsonHelpers.stringListToJson(ids)
-                                        )
-                                    )
-                                    Toast.makeText(context, "已存成搭配 $name", Toast.LENGTH_SHORT).show()
-                                    reload()
-                                }
-                            },
+                            onClick = { saveIdsAsMatch(selected.toList()) },
                             enabled = selected.size >= 2,
                             modifier = Modifier
                                 .weight(0.9f)
