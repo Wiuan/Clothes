@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "1.1.7",
-  "notes": "购买信息改为和尺寸一样的一行，只显示填过的项",
-  "apkUrl": "https://github.com/Wiuan/Clothes/releases/download/v1.1.7/clothes-1.1.7.apk"
+  "versionCode": 10,
+  "versionName": "1.1.8",
+  "notes": "邻季改为夏↔春秋↔冬；今日推荐上衣和下装上下叠",
+  "apkUrl": "https://github.com/Wiuan/Clothes/releases/download/v1.1.8/clothes-1.1.8.apk"
 }

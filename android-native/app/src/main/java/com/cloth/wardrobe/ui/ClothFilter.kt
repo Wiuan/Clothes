@@ -55,7 +55,7 @@ fun filterClothes(
     type: String,
     color: String,
     currentTemp: String = "",
-    /** 今日穿着等：冬/春秋筛选时带上邻季，方便叠穿选衣 */
+    /** 今日穿着等：筛选时带上邻季（夏↔春秋↔冬），方便叠穿选衣 */
     includeAdjacentSeasons: Boolean = false
 ): List<ClothEntity> = list.filter { item ->
     if (item.status == "discarded") return@filter false

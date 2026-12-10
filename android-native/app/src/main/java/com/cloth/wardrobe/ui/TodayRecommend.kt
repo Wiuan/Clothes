@@ -70,7 +70,7 @@ fun buildTodayRecommend(
     random: Random = Random.Default,
     exclude: TodayRecommendResult? = null
 ): TodayRecommendResult {
-    // 冬/春秋含邻季（叠穿）；同季优先抽取
+    // 夏↔春秋↔冬含邻季（叠穿）；同季优先抽取
     val active = clothes.filter {
         it.status != "discarded" && WardrobeConstants.seasonsCompatible(season, it.season)
     }

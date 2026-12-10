@@ -383,7 +383,7 @@ private fun ClothDetailPageContent(
                         }
                         else -> {
                             Text(
-                                "点搭配色：灵感与单品均按该色筛选（再点取消）；冬↔春秋可叠穿",
+                                "点搭配色：灵感与单品均按该色筛选（再点取消）；夏↔春秋↔冬可叠穿",
                                 fontSize = 11.sp,
                                 color = WardrobeConstants.TextMuted,
                                 lineHeight = 15.sp,
@@ -518,7 +518,7 @@ private fun ClothDetailPageContent(
                                     if (rec.matchedInspirations.isNotEmpty()) {
                                         "相关灵感暂无辅色/点缀，或衣柜里还没有同搭配色的可叠穿单品"
                                     } else if (rec.palette.isNotEmpty()) {
-                                        "衣柜里暂无其他同色系可叠穿单品（冬↔春秋）"
+                                        "衣柜里暂无其他同色系可叠穿单品（夏↔春秋↔冬）"
                                     } else {
                                         "暂无同色系单品"
                                     },
@@ -537,7 +537,7 @@ private fun ClothDetailPageContent(
                                     if (selectedPaletteColor != null) {
                                         "显示含「${selectedPaletteColor}」 ${filteredCompanions.size}/${rec.companions.size} 件（含邻季），再点取消"
                                     } else {
-                                        "共 ${rec.companions.size} 件，成套类型优先；点搭配色可筛选（冬↔春秋）"
+                                        "共 ${rec.companions.size} 件，成套类型优先；点搭配色可筛选（夏↔春秋↔冬）"
                                     },
                                     fontSize = 11.sp,
                                     color = WardrobeConstants.TextMuted,

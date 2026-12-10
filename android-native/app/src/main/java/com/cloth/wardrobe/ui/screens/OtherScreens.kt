@@ -108,7 +108,7 @@ fun CheckinScreen(
     LaunchedEffect(Unit) { reload() }
 
     val filteredClothes = remember(allClothes, filterSeason, filterType) {
-        // 今日穿着：冬/春秋筛选带邻季，叠穿不用来回切季节
+        // 今日穿着：夏↔春秋↔冬筛选带邻季，叠穿不用来回切季节
         filterClothes(
             allClothes,
             filterSeason,

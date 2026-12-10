@@ -24,13 +24,13 @@ object WardrobeConstants {
     val SEASONS = listOf("夏", "春秋", "冬")
 
     /**
-     * 叠穿邻季：仅 冬↔春秋（夏天不扩）。
-     * 例：选「冬」时可见春秋内搭；选「春秋」时可见冬外套。
+     * 叠穿邻季：夏↔春秋↔冬。夏天和冬天互不扩展。
+     * 例：选「春秋」时可见夏装和冬外套；选「夏」或「冬」时可见春秋。
      */
     fun adjacentSeasonSet(season: String): Set<String> = when (season) {
+        "夏" -> setOf("夏", "春秋")
+        "春秋" -> setOf("春秋", "夏", "冬")
         "冬" -> setOf("冬", "春秋")
-        "春秋" -> setOf("春秋", "冬")
-        "夏" -> setOf("夏")
         else -> if (season.isBlank()) emptySet() else setOf(season)
     }
 

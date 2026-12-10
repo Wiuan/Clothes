@@ -12,8 +12,8 @@ android {
         applicationId = "com.cloth.wardrobe"
         minSdk = 26
         targetSdk = 34
-        versionCode = 9
-        versionName = "1.1.7"
+        versionCode = 10
+        versionName = "1.1.8"
         vectorDrawables {
             useSupportLibrary = true
         }

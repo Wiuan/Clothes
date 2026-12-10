@@ -22,17 +22,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
-import coil.size.Size
 import com.cloth.wardrobe.data.ClothEntity
-import com.cloth.wardrobe.data.ImageStore
 import com.cloth.wardrobe.ui.TodayRecommendResult
 import com.cloth.wardrobe.ui.WardrobeConstants
 import com.cloth.wardrobe.ui.colorHex
@@ -138,36 +132,18 @@ fun TodayRecommendDialog(
                             )
                             val longCloth = clothesById[result.longId]
                             if (longCloth != null) {
-                                RecommendClothThumb(
-                                    cloth = longCloth,
-                                    role = "长款",
-                                    modifier = Modifier.fillMaxWidth(),
-                                    onClick = { onClothClick(longCloth.id) }
+                                RecommendOutfit(
+                                    clothes = listOf(longCloth),
+                                    onClothClick = onClothClick
                                 )
                             }
                         } else {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                val top = clothesById[result.topId]
-                                val bottom = clothesById[result.bottomId]
-                                if (top != null) {
-                                    RecommendClothThumb(
-                                        cloth = top,
-                                        role = "上衣",
-                                        modifier = Modifier.weight(1f),
-                                        onClick = { onClothClick(top.id) }
-                                    )
-                                }
-                                if (bottom != null) {
-                                    RecommendClothThumb(
-                                        cloth = bottom,
-                                        role = "下装",
-                                        modifier = Modifier.weight(1f),
-                                        onClick = { onClothClick(bottom.id) }
-                                    )
-                                }
+                            val pieces = listOfNotNull(
+                                clothesById[result.topId],
+                                clothesById[result.bottomId]
+                            )
+                            if (pieces.isNotEmpty()) {
+                                RecommendOutfit(clothes = pieces, onClothClick = onClothClick)
                             }
                         }
                     }
@@ -199,57 +175,32 @@ fun TodayRecommendDialog(
 }
 
 @Composable
-private fun RecommendClothThumb(
-    cloth: ClothEntity,
-    role: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+private fun RecommendOutfit(
+    clothes: List<ClothEntity>,
+    onClothClick: (String) -> Unit
 ) {
-    val context = LocalContext.current
-    val img = ImageStore.fileForRef(context, cloth.imageRef)
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(Color.White)
-            .border(0.5.dp, Color(0xFFE8E8E8), RoundedCornerShape(6.dp))
-            .clickable(onClick = onClick)
-            .padding(4.dp)
+    OutfitComposite(
+        clothes = clothes,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(200.dp)
+            .clip(RoundedCornerShape(8.dp))
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            role,
-            fontSize = 10.sp,
-            color = WardrobeConstants.TextMuted,
-            modifier = Modifier.padding(bottom = 2.dp)
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(96.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(WardrobeConstants.ImagePlaceholder)
-        ) {
-            if (img.isFile) {
-                AsyncImage(
-                    model = ImageRequest.Builder(context)
-                        .data(img)
-                        .size(Size(192, 192))
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(96.dp),
-                    contentScale = ContentScale.Crop
-                )
-            }
+        clothes.forEach { cloth ->
+            Text(
+                cloth.name.ifBlank { cloth.type },
+                fontSize = 11.sp,
+                color = WardrobeConstants.TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { onClothClick(cloth.id) }
+            )
         }
-        Text(
-            cloth.name,
-            fontSize = 11.sp,
-            color = WardrobeConstants.TextPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 3.dp)
-        )
     }
 }
