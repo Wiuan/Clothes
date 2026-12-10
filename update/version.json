@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "1.1.2",
-  "notes": "可搭配改为类型成套优先（上衣先下装，避免多色上衣插队）",
-  "apkUrl": "https://github.com/Wiuan/Clothes/releases/download/v1.1.2/clothes-1.1.2.apk"
+  "versionCode": 5,
+  "versionName": "1.1.3",
+  "notes": "搭配改为上衣叠下装，两列看一整套",
+  "apkUrl": "https://github.com/Wiuan/Clothes/releases/download/v1.1.3/clothes-1.1.3.apk"
 }

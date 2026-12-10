@@ -12,10 +12,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,6 +64,7 @@ import com.cloth.wardrobe.ui.components.ClothPickGrid
 import com.cloth.wardrobe.ui.components.CompactInput
 import com.cloth.wardrobe.ui.components.MainTab
 import com.cloth.wardrobe.ui.components.MatchListCard
+import com.cloth.wardrobe.ui.components.OutfitComposite
 import com.cloth.wardrobe.ui.components.WardrobeEmptyState
 import com.cloth.wardrobe.ui.components.WardrobeFab
 import com.cloth.wardrobe.ui.components.WardrobePageHeader
@@ -104,21 +109,22 @@ fun MatchListScreen(
                 modifier = Modifier.fillMaxSize().padding(padding)
             )
         } else {
-            LazyColumn(
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 80.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 items(matches, key = { it.id }) { m ->
-                    var thumbs by remember(m.id) { mutableStateOf<List<ClothEntity>>(emptyList()) }
+                    var clothes by remember(m.id) { mutableStateOf<List<ClothEntity>>(emptyList()) }
                     LaunchedEffect(m.id, refreshKey) {
-                        thumbs = JsonHelpers.jsonToStringList(m.clothIdsJson)
-                            .take(3)
+                        clothes = JsonHelpers.jsonToStringList(m.clothIdsJson)
                             .mapNotNull { id -> repository.getCloth(id) }
                     }
                     MatchListCard(
                         match = m,
-                        thumbClothes = thumbs,
+                        clothes = clothes,
                         onClick = { onMatchClick(m.id) }
                     )
                 }
@@ -312,6 +318,14 @@ fun MatchDetailScreen(
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 } else {
+                    OutfitComposite(
+                        clothes = outfitClothes,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(3f / 4f)
+                            .clip(RoundedCornerShape(8.dp))
+                    )
+                    Spacer(Modifier.height(8.dp))
                     outfitClothes.forEach { cloth ->
                         Row(
                             modifier = Modifier
